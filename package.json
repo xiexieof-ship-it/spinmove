@@ -1,0 +1,24 @@
+{
+  "name": "spinmove",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiexieof-ship-it/spinmove.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/xiexieof-ship-it/spinmove/issues"
+  },
+  "homepage": "https://github.com/xiexieof-ship-it/spinmove#readme",
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}
