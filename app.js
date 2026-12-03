@@ -680,6 +680,7 @@ function saveDailySnapshot() {
     },
     snack: snack,
     calTotal: mealTotalCal(meals.breakfast) + mealTotalCal(meals.lunch) + mealTotalCal(meals.dinner),
+    sportRecords: (history||[]).filter(h => h.date === tk),
     savedAt: new Date().toISOString()
   };
   localStorage.setItem('sm_snap_' + tk, JSON.stringify(snap));
@@ -750,6 +751,10 @@ function showHist(date) {
     <div>🍲 Dinner: ${mealSum(s.meals?.dinner||{})} kcal</div>
     <div style="margin-left:14px;">${mealFoodsHtml(s.meals?.dinner||{})}</div>
     <div>🧋 Snack: ${s.snack===null?'—':(s.snack==='1'?'✅ Healthy':'⚠️ Indulged')}</div>
+    ${s.sportRecords && s.sportRecords.length ? `
+    <div style="margin-top:6px;font-weight:600;">🏃 Sports (${s.sportRecords.length})</div>
+    ${s.sportRecords.map(r => `<div style="margin-left:14px;">${r.emoji} ${r.name} · ${r.time}</div>`).join('')}
+    ` : ''}
     <div style="font-weight:700;color:#FF8A65;margin-top:4px;">🔥 Total: ${s.calTotal||0} kcal</div>
   `;
   v.style.display = 'block';
@@ -773,7 +778,7 @@ let snack = null;
 document.addEventListener('DOMContentLoaded', () => {
   sports  = spGetList(K.SPORTS, DEFAULTS.SPORTS);
   count   = spGetInt(K.COUNT, 0);
-  history = spGetList(K.HISTORY, []);
+  history = spGetList(K.HISTORY, []); history.forEach(h => { if (!h.date) h.date = todayKey(); }); spSetList(K.HISTORY, history);
   rewards = spGetList(K.REWARDS, DEFAULTS.REWARDS);
   water   = spGetList(K.WATER, DEFAULTS.WATER);
   meals   = spGetList(K.MEALS, DEFAULTS.MEALS); migrateMeals();
@@ -854,9 +859,10 @@ function onYes() {
   const h12 = hh < 12 ? hh : hh - 12;
 
   count++;
-  history.unshift({ emoji: sport.emoji, name: sport.name, time: `${ap} ${String(h12).padStart(2,'0')}:${mm}` });
+  history.unshift({ emoji: sport.emoji, name: sport.name, time: `${ap} ${String(h12).padStart(2,'0')}:${mm}`, date: todayKey() });
   spSetInt(K.COUNT, count);
   spSetList(K.HISTORY, history);
+  saveDailySnapshot();
   updateCounter();
   renderHomeHistory();
   renderMePage();
@@ -922,8 +928,10 @@ function updateCounter() {
 }
 function renderHomeHistory() {
   const el = document.getElementById('home-history');
-  if (!history.length) { el.innerHTML = '<div class="empty-state">No records yet todayTap the wheel above to start ✨</div>'; return; }
-  el.innerHTML = history.map(h => `<div class="history-item">${h.emoji} ${h.name}<span class="history-time">${h.time}</span></div>`).join('');
+  const tk = todayKey();
+  const todayHist = history.filter(h => h.date === tk);
+  if (!todayHist.length) { el.innerHTML = '<div class="empty-state">No records yet today — tap the wheel above to start ✨</div>'; return; }
+  el.innerHTML = todayHist.map(h => `<div class="history-item">${h.emoji} ${h.name}<span class="history-time">${h.time}</span></div>`).join('');
 }
 
 /* =============================================
