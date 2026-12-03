@@ -528,17 +528,16 @@ function renderMealPlates() {
         <span class="food-item-cal">${f.calories} kcal</span>
         <button class="food-item-del" onclick="removeFood('${m}',${i})">×</button>
       </div>`).join('')
-      : '<div class="food-item" style="justify-content:center;color:#BBA88A;font-size:12px;background:transparent;">No food yet · tap expand 👇</div>';
+      : '<div class="food-item" style="justify-content:center;color:#BBA88A;font-size:12px;background:transparent;">No food yet · add below 👇</div>';
     h += `
       <div class="meal-block ${md.checked?'checked':''}" data-meal="${m}">
-        <div class="meal-header" onclick="toggleMealExpand('${m}')">
+        <div class="meal-header">
           <div class="meal-icon">${it.icon}</div>
           <div class="meal-info">
             <div class="meal-title" data-i18n="${it.tc}">${it.t}</div>
             <div class="meal-sub" data-i18n="${it.hc}">${it.h}</div>
           </div>
           <div class="meal-cal ${total===0?'zero':''}">${total} kcal</div>
-          <div class="meal-expand-btn">▾</div>
         </div>
         <div class="meal-detail">
           <div class="food-list">${foodsHtml}</div>

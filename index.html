@@ -401,9 +401,9 @@
 
     <div class="nav-bar">
       <div class="nav-item" data-i18n="app.nav.home" selected"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item" data-i18n="app.nav.track"" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item" data-i18n="app.nav.box"" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item" data-i18n="app.nav.me"" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.track" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.box" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.me" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
@@ -479,10 +479,10 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item" data-i18n="app.nav.home"" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.home" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
       <div class="nav-item" data-i18n="app.nav.track" selected"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item" data-i18n="app.nav.box"" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item" data-i18n="app.nav.me"" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.box" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.me" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
@@ -501,10 +501,10 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item" data-i18n="app.nav.home"" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item" data-i18n="app.nav.track"" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.home" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.track" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
       <div class="nav-item" data-i18n="app.nav.box" selected"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item" data-i18n="app.nav.me"" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.me" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
@@ -525,8 +525,29 @@
         <div class="profile-sub" id="me-sub">Total  0  spins ·  ·  0  days</div>
       </div>
 
+
+      <!-- 🌐 Language Switcher -->
+      <div class="section-title">🌐 Language</div>
+      <div class="card" style="padding:12px;">
+        <div style="font-size:11px;color:#BBA88A;margin-bottom:8px;">Tap to change · 点击切换 · اپنی زبان منتخب کریں</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="setLang('en')" id="lang-en-btn"
+            style="flex:1;padding:14px 8px;border:2px solid;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;background:white;color:#5D4420;">
+            🇬🇧 English
+          </button>
+          <button onclick="setLang('zh')" id="lang-zh-btn"
+            style="flex:1;padding:14px 8px;border:2px solid;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;background:white;color:#5D4420;">
+            🇨🇳 中文
+          </button>
+          <button onclick="setLang('ur')" id="lang-ur-btn"
+            style="flex:1;padding:14px 8px;border:2px solid;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;background:white;color:#5D4420;">
+            🇵🇰 اردو
+          </button>
+        </div>
+      </div>
+
       <!-- 运动项目编辑（放最上面，一进页就能看到） -->
-      <div class="section-title">🏃 Edit Sports（转盘）</div>
+      <div class="section-title" data-i18n="me.edit-sports">🏃 Edit Sports</div>
       <div class="card">
         <div style="font-size:12px;color:#A88960;margin-bottom:8px;">emoji 和文字都可以改，保存后转盘实时刷新。</div>
       </div>
@@ -546,7 +567,7 @@
       <div id="me-history"><div class="empty-state">还没有记录，去首页点转盘吧～</div></div>
 
       <!-- 今日总热量 -->
-      <div class="section-title">🔥 Today's Calories</div>
+      <div class="section-title" data-i18n="me.calories">🔥 Today's Calories</div>
       <div class="card" style="text-align:center;padding:16px;">
         <div style="font-size:40px;font-weight:800;color:#FF8A65;" id="me-total-cal">0</div>
         <div style="font-size:12px;color:#A88960;margin-top:4px;">kcal</div>
@@ -571,9 +592,9 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item" data-i18n="app.nav.home"" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item" data-i18n="app.nav.track"" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item" data-i18n="app.nav.box"" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.home" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.track" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.box" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
       <div class="nav-item" data-i18n="app.nav.me" selected"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
