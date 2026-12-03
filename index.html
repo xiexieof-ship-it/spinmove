@@ -1584,9 +1584,13 @@ function onWheelTap() {
 
 function onNo() { document.getElementById('dialog-yesno').classList.add('hidden'); resetWheel(); }
 function onYes() {
+  // ⚠️ 必须在 resetWheel 之前先存索引！
+  const idx = currentSelected;
+  const sport = sports[idx];
+  if (!sport) { console.error('onYes: sport undefined, idx=' + idx); return; }
+
   document.getElementById('dialog-yesno').classList.add('hidden');
   resetWheel();
-  const sport = sports[currentSelected];
   const now = new Date();
   const hh = now.getHours(), mm = String(now.getMinutes()).padStart(2,'0');
   const ap = hh < 12 ? 'AM' : 'PM';
@@ -1594,9 +1598,9 @@ function onYes() {
 
   count++;
   history.unshift({
-    idx: currentSelected,
+    idx: idx,
     emoji: sport.emoji,
-    name: sport.name,          // 快照（fallback 用）
+    name: sport.name,
     time: `${ap} ${String(h12).padStart(2,'0')}:${mm}`,
     date: todayKey()
   });
@@ -1604,9 +1608,9 @@ function onYes() {
   spSetList(K.HISTORY, history);
   saveDailySnapshot();
   updateCounter();
-  renderHomeHistory();           // ✅ 转盘下方立即显示
-  renderMePage();                // ✅ Me 页同步
-  renderHistoryCalendar();       // ✅ 日历同步
+  renderHomeHistory();
+  renderMePage();
+  renderHistoryCalendar();
   showToast(`✅ Recorded! ${sport.emoji} ${sport.name}`);
 
   if (count >= 5) {
@@ -1668,9 +1672,12 @@ function renderWheelLabels() {
 }
 
 function updateCounter() {
-  document.getElementById('counter-num').textContent = count;
-  document.getElementById('counter-text').textContent = count;
-  document.getElementById('counter-fill').style.width = (count/5*100) + '%';
+  // 从 localStorage 读，保证 UI 和存储永远一致
+  const c = parseInt(localStorage.getItem(K.COUNT) || '0');
+  count = c;  // 同步全局
+  document.getElementById('counter-num').textContent = c;
+  document.getElementById('counter-text').textContent = c;
+  document.getElementById('counter-fill').style.width = (c/5*100) + '%';
 }
 /* =============================================
    打卡页 · 喝水/饮食/零食
