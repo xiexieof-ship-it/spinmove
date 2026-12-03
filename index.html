@@ -305,10 +305,11 @@
     .meal-sub { font-size: 11px; color: #A88960; margin-top: 2px; }
     .meal-cal { font-size: 13px; font-weight: 700; color: #FF8A65; }
     .meal-cal.zero { color: #CCC; }
-    .meal-expand-btn { font-size: 20px; color: #BBA88A; transition: transform .25s; }
-    .meal-block.expanded .meal-expand-btn { transform: rotate(180deg); }
-    .meal-detail { display: none; padding: 0 14px 14px; border-top: 1px dashed #F0E0C0; }
-    .meal-block.expanded .meal-detail { display: block; }
+    /* meal-expand-btn removed — detail always shown */
+    /* .meal-expand-btn { font-size: 20px; color: #BBA88A; transition: transform .25s; } */
+    /* .meal-block.expanded .meal-expand-btn { transform: rotate(180deg); } */
+    .meal-detail { display: block; padding: 0 14px 14px; border-top: 1px dashed #F0E0C0; }
+    /* .meal-block.expanded .meal-detail { display: block; } */
     .food-list { margin-top: 8px; }
     .food-item {
       display: flex; align-items: center; gap: 8px; padding: 8px 10px;
@@ -1109,17 +1110,16 @@ function renderMealPlates() {
         <span class="food-item-cal">${f.calories} kcal</span>
         <button class="food-item-del" onclick="removeFood('${m}',${i})">×</button>
       </div>`).join('')
-      : '<div class="food-item" style="justify-content:center;color:#BBA88A;font-size:12px;background:transparent;">No food yet · tap expand 👇</div>';
+      : '<div class="food-item" style="justify-content:center;color:#BBA88A;font-size:12px;background:transparent;">No food yet · add below 👇</div>';
     h += `
       <div class="meal-block ${md.checked?'checked':''}" data-meal="${m}">
-        <div class="meal-header" onclick="toggleMealExpand('${m}')">
+        <div class="meal-header">
           <div class="meal-icon">${it.icon}</div>
           <div class="meal-info">
             <div class="meal-title" data-i18n="${it.tc}">${it.t}</div>
             <div class="meal-sub" data-i18n="${it.hc}">${it.h}</div>
           </div>
           <div class="meal-cal ${total===0?'zero':''}">${total} kcal</div>
-          <div class="meal-expand-btn">▾</div>
         </div>
         <div class="meal-detail">
           <div class="food-list">${foodsHtml}</div>
