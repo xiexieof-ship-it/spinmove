@@ -97,7 +97,7 @@
     }
     #page-home .section-title { flex-shrink: 0; margin: 4px 16px 2px; font-size: 11px; line-height: 16px; }
     #page-home .counter-box { flex-shrink: 0; margin: 4px 16px; padding: 6px 12px; }
-    #page-home #home-history { flex-shrink: 0; margin: 4px 16px 10px; max-height: 90px; overflow-y: auto; font-size: 12px; background: #FFF8E1; border-radius: 10px; padding: 6px 10px; }
+    #page-home #home-history { flex-shrink: 0; margin: 4px 16px 10px; max-height: 100px; overflow-y: auto; font-size: 13px; background: linear-gradient(135deg,#FFF3C4,#FFE0B2); border-radius: 14px; padding: 10px 12px; border: 2px solid #FFD54F; }
     #page-home .bottom-pad { display: none; }
 
     /* 转盘：由 JS 计算实际尺寸，CSS 只设上限 */
@@ -372,8 +372,8 @@
     .hist-date-view .hdv-title { font-weight:800;color:#FF8A65;margin-bottom:6px; }
 
 
-    #home-history .history-item { display:flex; justify-content:space-between; padding:3px 0; font-size:12px; color:#5D4420; }
-    #home-history .history-time { color:#A88960; font-size:11px; }
+    #home-history .history-item { display:flex; justify-content:space-between; align-items:center; padding:5px 6px; font-size:14px; color:#5D4420; font-weight:700; }
+    #home-history .history-time { color:#8B6F47; font-size:12px; font-weight:600; }
     #home-history .empty-state { text-align:center; color:#BBA88A; font-size:12px; padding:6px 0; }
 
   </style>
@@ -1500,10 +1500,18 @@ function onYes() {
   spSetList(K.HISTORY, history);
   saveDailySnapshot();
   updateCounter();
-  renderHomeHistory();
+  renderHomeHistory();  // ⬅️ 立即刷新转盘下方历史
   renderMePage();
+  showToast(`✅ Recorded! ${sport.emoji} ${sport.name} saved to history`);
 
-  if (count >= 5) { count = 0; spSetInt(K.COUNT, count); updateCounter(); setTimeout(() => show('page-box'), 400); }
+  if (count >= 5) {
+    count = 0;
+    spSetInt(K.COUNT, count);
+    updateCounter();
+    renderHomeHistory();
+    // 先让用户看到记录 → 1.5秒后再跳惊喜盒子
+    setTimeout(() => show('page-box'), 1500);
+  }
 }
 function resetWheel() {
   const w = document.getElementById('wheel');

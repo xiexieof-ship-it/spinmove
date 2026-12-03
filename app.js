@@ -865,10 +865,18 @@ function onYes() {
   spSetList(K.HISTORY, history);
   saveDailySnapshot();
   updateCounter();
-  renderHomeHistory();
+  renderHomeHistory();  // ⬅️ 立即刷新转盘下方历史
   renderMePage();
+  showToast(`✅ Recorded! ${sport.emoji} ${sport.name} saved to history`);
 
-  if (count >= 5) { count = 0; spSetInt(K.COUNT, count); updateCounter(); setTimeout(() => show('page-box'), 400); }
+  if (count >= 5) {
+    count = 0;
+    spSetInt(K.COUNT, count);
+    updateCounter();
+    renderHomeHistory();
+    // 先让用户看到记录 → 1.5秒后再跳惊喜盒子
+    setTimeout(() => show('page-box'), 1500);
+  }
 }
 function resetWheel() {
   const w = document.getElementById('wheel');
