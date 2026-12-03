@@ -89,7 +89,7 @@
     }
     .bottom-pad { height: 24px; }
 
-    /* ============== 首页：一屏固定 ============== */
+    /* ============== 首页：一屏固定但 history 可见 ============== */
     #page-home .body {
       display: flex; flex-direction: column;
       overflow: hidden;
@@ -97,14 +97,20 @@
     }
     #page-home .section-title { flex-shrink: 0; margin: 4px 16px 2px; font-size: 11px; line-height: 16px; }
     #page-home .counter-box { flex-shrink: 0; margin: 4px 16px; padding: 6px 12px; }
-    #page-home #home-history { flex-shrink: 0; margin: 4px 16px 10px; max-height: 100px; overflow-y: auto; font-size: 13px; background: linear-gradient(135deg,#FFF3C4,#FFE0B2); border-radius: 14px; padding: 10px 12px; border: 2px solid #FFD54F; }
-    #page-home .bottom-pad { display: none; }
-
-    /* 转盘：由 JS 计算实际尺寸，CSS 只设上限 */
     .wheel-wrap {
       position: relative; margin: 2px auto;
-      width: 200px; height: 200px;  /* 默认值，JS 会覆盖 */
-      max-width: 280px; max-height: 280px;
+      width: 200px; height: 200px; max-width: 280px; max-height: 260px;
+      flex: 1 1 auto; min-height: 120px;  /* ← 关键：允许收缩，不会把 history 挤没 */
+      display: flex; align-items: center; justify-content: center;
+    }
+    #page-home #home-history {
+      flex-shrink: 0; flex-grow: 0;
+      margin: 4px 16px 10px; padding: 10px 12px;
+      font-size: 13px; font-weight: 600;
+      background: linear-gradient(135deg,#FFF3C4,#FFE0B2);
+      border-radius: 14px; border: 2px solid #FFD54F;
+      min-height: 44px; max-height: 90px;
+      overflow-y: auto;
     }
     .wheel {
       width: 100%; height: 100%;
@@ -1526,20 +1532,19 @@ function updateWheelSize() {
   const ww = document.querySelector('.wheel-wrap');
   if (!ww) return;
 
-  // 只在首页做精确计算（其他页面不需要）
   const home = document.getElementById('page-home');
   if (home && !home.classList.contains('hidden')) {
     const body = home.querySelector('.body');
-    // body 总高度
     const bodyH = body.clientHeight;
-    // 减去 section-title、counter-box、home-history、margin 等
     const title = home.querySelector('.section-title');
     const counter = home.querySelector('.counter-box');
+    // history 最小 60px（保证能看到）
     const hist = home.querySelector('#home-history');
-    const fixedH = (title?.offsetHeight || 0) + (counter?.offsetHeight || 0) + (hist?.offsetHeight || 0) + 16;
+    const histH = Math.max(hist?.offsetHeight || 0, 60);  // ← 保底 60px
+    const fixedH = (title?.offsetHeight || 0) + (counter?.offsetHeight || 0) + histH + 20;
     const avail = bodyH - fixedH;
     const maxByWidth = Math.min(body.clientWidth - 32, 280);
-    const size = Math.max(120, Math.min(avail, maxByWidth, 280));
+    const size = Math.max(100, Math.min(avail, maxByWidth, 260));  // 上限 260
     ww.style.width = size + 'px';
     ww.style.height = size + 'px';
   }

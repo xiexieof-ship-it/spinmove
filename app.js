@@ -891,20 +891,19 @@ function updateWheelSize() {
   const ww = document.querySelector('.wheel-wrap');
   if (!ww) return;
 
-  // 只在首页做精确计算（其他页面不需要）
   const home = document.getElementById('page-home');
   if (home && !home.classList.contains('hidden')) {
     const body = home.querySelector('.body');
-    // body 总高度
     const bodyH = body.clientHeight;
-    // 减去 section-title、counter-box、home-history、margin 等
     const title = home.querySelector('.section-title');
     const counter = home.querySelector('.counter-box');
+    // history 最小 60px（保证能看到）
     const hist = home.querySelector('#home-history');
-    const fixedH = (title?.offsetHeight || 0) + (counter?.offsetHeight || 0) + (hist?.offsetHeight || 0) + 16;
+    const histH = Math.max(hist?.offsetHeight || 0, 60);  // ← 保底 60px
+    const fixedH = (title?.offsetHeight || 0) + (counter?.offsetHeight || 0) + histH + 20;
     const avail = bodyH - fixedH;
     const maxByWidth = Math.min(body.clientWidth - 32, 280);
-    const size = Math.max(120, Math.min(avail, maxByWidth, 280));
+    const size = Math.max(100, Math.min(avail, maxByWidth, 260));  // 上限 260
     ww.style.width = size + 'px';
     ww.style.height = size + 'px';
   }
