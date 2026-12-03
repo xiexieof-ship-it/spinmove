@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#FFF8E1">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23FFF8E1'/%3E%3Ccircle cx='96' cy='96' r='56' fill='%23ff8a65'/%3E%3Ctext x='96' y='114' font-family='sans-serif' font-size='56' text-anchor='middle'%3E🎯%3C/text%3E%3C/svg%3E">
-  <title>SportSpinner · 运动打卡</title>
+  <title>SportSpinner · Habit Tracker</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -193,7 +193,7 @@
     .plate-item.done .plate-icon { opacity: 1; filter: none; }
     .plate-label { font-size: 11px; color: #8B6F47; margin-top: 4px; }
 
-    /* 零食奶茶 —— 单按钮三态：未记录/健康/破戒 */
+    /* 零食奶茶 —— 单按钮三态：Not recorded/健康/破戒 */
     .snack-wrap { padding: 12px 0 4px; }
     .snack-btn {
       width: 100%; padding: 18px; border-radius: 12px;
@@ -283,7 +283,7 @@
   <!-- ========================================================= -->
   <div id="page-home" class="page">
     <div class="app-bar">
-      <span class="app-bar-title">🏃 运动记录</span>
+      <span class="app-bar-title">🏃 Sport Spinner</span>
       <span id="home-date" style="font-size:12px;color:#A88960;margin-top:2px;"></span>
     </div>
     <div class="body">
@@ -292,11 +292,11 @@
       <div class="wheel-wrap">
         <div class="wheel-pointer"></div>
         <div id="wheel" class="wheel" onclick="onWheelTap()">
-          <div class="wheel-label" data-index="0">🏃<br>跑步</div>
-          <div class="wheel-label" data-index="1">🏸<br>羽毛球</div>
-          <div class="wheel-label" data-index="2">🏓<br>乒乓球</div>
-          <div class="wheel-label" data-index="3">💃<br>跳舞</div>
-          <div class="wheel-label" data-index="4">🏊<br>游泳</div>
+          <div class="wheel-label" data-index="0">🏃<br>Run</div>
+          <div class="wheel-label" data-index="1">🏸<br>Badminton</div>
+          <div class="wheel-label" data-index="2">🏓<br>Ping Pong</div>
+          <div class="wheel-label" data-index="3">💃<br>Dance</div>
+          <div class="wheel-label" data-index="4">🏊<br>Swim</div>
           <div class="wheel-center">🎯</div>
         </div>
       </div>
@@ -305,12 +305,12 @@
         <div class="counter-num" id="counter-num">0</div>
         <div class="counter-bar-wrap">
           <div class="counter-bar"><div class="counter-bar-fill" id="counter-fill" style="width:0%;"></div></div>
-          <div class="counter-label">完成进度 <span id="counter-text">0</span> / 5 次</div>
+          <div class="counter-label">完成进度 <span id="counter-text">0</span> / 5 </div>
         </div>
       </div>
 
       <div class="section-title">今日记录</div>
-      <div id="home-history"><div class="empty-state">今天还没记录哦～点上面转盘开始吧 ✨</div></div>
+      <div id="home-history"><div class="empty-state">No records yet todayTap the wheel above to start ✨</div></div>
       <div class="bottom-pad"></div>
     </div>
 
@@ -327,8 +327,8 @@
   <!-- ========================================================= -->
   <div id="dialog-yesno" class="dialog-backdrop hidden">
     <div class="dialog-card">
-      <div class="dialog-title">确认记录一次？</div>
-      <div class="dialog-sport" id="selected-sport">🏃 跑步</div>
+      <div class="dialog-title">Confirm记录一？</div>
+      <div class="dialog-sport" id="selected-sport">🏃 Run</div>
       <div class="dialog-btns">
         <button class="btn-no" onclick="onNo()">No · 换一个</button>
         <button class="btn-yes" onclick="onYes()">Yes · 记录</button>
@@ -340,14 +340,14 @@
   <!-- 页面 2：打卡（喝水 + 饮食 + 零食）                             -->
   <!-- ========================================================= -->
   <div id="page-checkin" class="page hidden">
-    <div class="app-bar"><span class="app-bar-title">✅ 每日打卡</span></div>
+    <div class="app-bar"><span class="app-bar-title">✅ Daily Tracker</span></div>
     <div class="body">
       <!-- 今日概览 -->
       <div class="checkin-summary" id="checkin-summary">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:32px;">🌟</span>
           <div>
-            <div>今日完成度</div>
+            <div>Today's Progress</div>
             <div class="checkin-score"><span id="checkin-count">0</span>/8</div>
           </div>
         </div>
@@ -355,7 +355,7 @@
       </div>
 
       <!-- 喝水打卡 -->
-      <div class="section-title">💧 喝水（点杯子打卡）</div>
+      <div class="section-title">💧 喝水（Tap cups to mark）</div>
       <div class="card">
         <div class="cup-row" id="cup-row">
           <div class="cup-item" data-cup="0" onclick="toggleCup(0)">
@@ -374,30 +374,30 @@
       </div>
 
       <!-- 健康饮食打卡 -->
-      <div class="section-title">🍽️ 健康饮食</div>
+      <div class="section-title">🍽️ Meals</div>
       <div class="card">
         <div class="plate-row" id="plate-row">
           <div class="plate-item" data-meal="breakfast" onclick="toggleMeal('breakfast')">
-            <div class="plate-icon">🍳</div><div class="plate-label">早饭</div>
+            <div class="plate-icon">🍳</div><div class="plate-label">Breakfast</div>
           </div>
           <div class="plate-item" data-meal="lunch" onclick="toggleMeal('lunch')">
-            <div class="plate-icon">🍱</div><div class="plate-label">午饭</div>
+            <div class="plate-icon">🍱</div><div class="plate-label">Lunch</div>
           </div>
           <div class="plate-item" data-meal="dinner" onclick="toggleMeal('dinner')">
-            <div class="plate-icon">🍲</div><div class="plate-label">晚饭</div>
+            <div class="plate-icon">🍲</div><div class="plate-label">Dinner</div>
           </div>
         </div>
       </div>
 
       <!-- 零食奶茶 -->
-      <div class="section-title">🧋 零食/奶茶</div>
+      <div class="section-title">🧋 Snacks / Drinks</div>
       <div class="card">
         <div class="snack-wrap">
           <button class="snack-btn" id="snack-btn" onclick="cycleSnack()">
             <span class="snack-icon" id="snack-icon">🧋</span>
-            <span id="snack-text">未记录 · 点击切换</span>
+            <span id="snack-text">Not recorded · tap to switch</span>
           </button>
-          <div class="snack-hint" id="snack-hint">点一次 = 健康 ✅ &nbsp;|&nbsp; 再点 = 破戒 ⚠️ &nbsp;|&nbsp; 再点 = 未记录</div>
+          <div class="snack-hint" id="snack-hint">Tap 1x = Healthy ✅ &nbsp;|&nbsp; Tap 2x = Indulge ⚠️ &nbsp;|&nbsp; Tap 3x = Clear</div>
         </div>
       </div>
 
@@ -416,9 +416,9 @@
   <!-- 页面 3：惊喜盒子                                             -->
   <!-- ========================================================= -->
   <div id="page-box" class="page hidden">
-    <div class="app-bar"><span class="app-bar-title">🎁 惊喜盒子</span></div>
+    <div class="app-bar"><span class="app-bar-title">🎁 Reward Box</span></div>
     <div class="box-area">
-      <div class="box-title">恭喜！完成 5 次运动，点一个奖励自己 ✨</div>
+      <div class="box-title">You did 5 spins! Tap a reward ✨</div>
       <div class="reward-item" data-reward="0"><div class="reward-item-label">加载中</div></div>
       <div class="reward-item" data-reward="1"><div class="reward-item-label">加载中</div></div>
       <div class="reward-item" data-reward="2"><div class="reward-item-label">加载中</div></div>
@@ -436,50 +436,50 @@
 
   <!-- "太棒了" 全屏提示 -->
   <div id="wow-overlay" class="wow-overlay hidden" onclick="closeWow()">
-    <div class="wow-text">太棒了！</div>
+    <div class="wow-text">AWESOME!</div>
   </div>
 
   <!-- ========================================================= -->
   <!-- 页面 4：我的（运动编辑 + 奖励编辑 放最前面）                 -->
   <!-- ========================================================= -->
   <div id="page-me" class="page hidden">
-    <div class="app-bar"><span class="app-bar-title">👤 我的</span></div>
+    <div class="app-bar"><span class="app-bar-title">👤 Me</span></div>
     <div class="body">
       <div class="profile-header">
         <div class="profile-avatar">🔥</div>
-        <div class="profile-name">运动打卡达人</div>
-        <div class="profile-sub" id="me-sub">累计 0 次运动 · 坚持 0 天</div>
+        <div class="profile-name">Habit Tracker达人</div>
+        <div class="profile-sub" id="me-sub">Total  0  spins ·  ·  0  days</div>
       </div>
 
       <!-- 运动项目编辑（放最上面，一进页就能看到） -->
-      <div class="section-title">🏃 修改运动项目（转盘）</div>
+      <div class="section-title">🏃 Edit Sports（转盘）</div>
       <div class="card">
         <div style="font-size:12px;color:#A88960;margin-bottom:8px;">emoji 和文字都可以改，保存后转盘实时刷新。</div>
       </div>
       <div id="sports-edit-list"></div>
-      <button class="reward-edit-save" onclick="saveSports()">保存运动项目</button>
+      <button class="reward-edit-save" onclick="saveSports()">Save Sports</button>
 
       <!-- 奖励编辑 -->
-      <div class="section-title">✏️ 修改惊喜盒子内容</div>
+      <div class="section-title">✏️ Edit Rewards</div>
       <div class="card">
         <div style="font-size:12px;color:#A88960;margin-bottom:8px;">emoji 不能改，文字可编辑，保存在盒子页生效。</div>
       </div>
       <div id="reward-edit-list"></div>
-      <button class="reward-edit-save" onclick="saveRewards()">保存奖励内容</button>
+      <button class="reward-edit-save" onclick="saveRewards()">Save Rewards</button>
 
       <!-- 每日记录 -->
-      <div class="section-title">📋 每日运动记录</div>
+      <div class="section-title">📋 Daily Activity</div>
       <div id="me-history"><div class="empty-state">还没有记录，去首页点转盘吧～</div></div>
 
       <!-- 打卡记录 -->
-      <div class="section-title">📅 打卡记录（今日）</div>
+      <div class="section-title">📅 Today's Tracker</div>
       <div class="card" id="me-checkin">
         <div style="font-size:13px;color:#6B5430;line-height:1.9;">
-          <div>💧 喝水：<span id="me-water">0 / 4</span></div>
-          <div>🍳 早饭：<span id="me-breakfast">未打卡</span></div>
-          <div>🍱 午饭：<span id="me-lunch">未打卡</span></div>
-          <div>🍲 晚饭：<span id="me-dinner">未打卡</span></div>
-          <div>🧋 零食/奶茶：<span id="me-snack">未记录</span></div>
+          <div>💧 Water: <span id="me-water">0 / 4</span></div>
+          <div>🍳 Breakfast: <span id="me-breakfast">Not checked</span></div>
+          <div>🍱 Lunch: <span id="me-lunch">Not checked</span></div>
+          <div>🍲 Dinner: <span id="me-dinner">Not checked</span></div>
+          <div>🧋 Snacks: <span id="me-snack">Not recorded</span></div>
         </div>
       </div>
 
@@ -505,7 +505,7 @@ const K = {
   HISTORY:  'sm_history',
   REWARDS:  'sm_rewards',
   SPORTS:   'sm_sports',    // 5 项运动（emoji + name）
-  // 打卡数据（用日期做 key，支持多日累计）
+  // 打卡数据（用日期做 key，支持多日Total ）
   WATER:   'sm_water_' + todayKey(),
   MEALS:   'sm_meals_' + todayKey(),
   SNACK:   'sm_snack_' + todayKey()
@@ -513,18 +513,18 @@ const K = {
 
 const DEFAULTS = {
   SPORTS: [
-    { emoji: '🏃', name: '跑步' },
-    { emoji: '🏸', name: '羽毛球' },
-    { emoji: '🏓', name: '乒乓球' },
-    { emoji: '💃', name: '跳舞' },
-    { emoji: '🏊', name: '游泳' }
+    { emoji: '🏃', name: 'Run' },
+    { emoji: '🏸', name: 'Badminton' },
+    { emoji: '🏓', name: 'Ping Pong' },
+    { emoji: '💃', name: 'Dance' },
+    { emoji: '🏊', name: 'Swim' }
   ],
   REWARDS: [
-    { emoji: '❤️', label: '爱心' },
-    { emoji: '⭐', label: '星星' },
-    { emoji: '🎆', label: '烟花' },
-    { emoji: '🍰', label: '蛋糕' },
-    { emoji: '🎮', label: '游戏' }
+    { emoji: '❤️', label: 'Love' },
+    { emoji: '⭐', label: 'Star' },
+    { emoji: '🎆', label: 'Fireworks' },
+    { emoji: '🍰', label: 'Cake' },
+    { emoji: '🎮', label: 'Game' }
   ],
   WATER: [0, 0, 0, 0],
   MEALS: { breakfast: false, lunch: false, dinner: false }
@@ -582,9 +582,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRewardsEdit();
   // 首页日期
   const d = new Date();
-  const wk = '日一二三四五六'[d.getDay()];
+  const wk = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
   document.getElementById('home-date').textContent =
-    `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · 星期${wk}`;
+    `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${wk}`;
   renderBoxRewards();
   renderMePage();
 });
@@ -709,7 +709,7 @@ function updateCounter() {
 }
 function renderHomeHistory() {
   const el = document.getElementById('home-history');
-  if (!history.length) { el.innerHTML = '<div class="empty-state">今天还没记录哦～点上面转盘开始吧 ✨</div>'; return; }
+  if (!history.length) { el.innerHTML = '<div class="empty-state">No records yet todayTap the wheel above to start ✨</div>'; return; }
   el.innerHTML = history.map(h => `<div class="history-item">${h.emoji} ${h.name}<span class="history-time">${h.time}</span></div>`).join('');
 }
 
@@ -740,7 +740,7 @@ function cycleSnack() {
 }
 
 function renderCheckin() {
-  // 刷新今日 key（跨天切换）
+  // 刷新今日 key（跨 days切换）
   const tk = todayKey();
   if (K.WATER.indexOf(tk) < 0) {
     K.WATER = 'sm_water_' + tk; K.MEALS = 'sm_meals_' + tk; K.SNACK = 'sm_snack_' + tk;
@@ -768,9 +768,9 @@ function renderCheckin() {
   const icon = document.getElementById('snack-icon');
   const text = document.getElementById('snack-text');
   btn.className = 'snack-btn' + (snack === '1' ? ' state-1' : '') + (snack === '0' ? ' state-0' : '');
-  if (snack === null)        { icon.textContent = '🧋'; text.textContent = '未记录 · 点击切换'; }
-  else if (snack === '1')   { icon.textContent = '✅'; text.textContent = '今天很健康，没吃零食！'; }
-  else                      { icon.textContent = '⚠️'; text.textContent = '今天吃了零食/奶茶'; }
+  if (snack === null)        { icon.textContent = '🧋'; text.textContent = 'Not recorded · tap to switch'; }
+  else if (snack === '1')   { icon.textContent = '✅'; text.textContent = 'Healthy day — no snacks!'; }
+  else                      { icon.textContent = '⚠️'; text.textContent = 'Had snacks or drinks today'; }
 
   // 今日概览
   const waterCount = water.reduce((a,b)=>a+b, 0);
@@ -781,7 +781,7 @@ function renderCheckin() {
 
   const d = new Date();
   document.getElementById('checkin-date').textContent =
-    `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]}`;
+    `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} · 周${'SunMonTueWedThuFriSat'[d.getDay()]}`;
 }
 
 /* =============================================
@@ -827,9 +827,9 @@ function closeWow() { document.getElementById('wow-overlay').classList.add('hidd
    我的页
    ============================================= */
 function renderMePage() {
-  // 累计次数
+  // Total 数
   const total = history.length;
-  document.getElementById('me-sub').textContent = `累计 ${total} 次运动 · 继续加油！`;
+  document.getElementById('me-sub').textContent = `Total  ${total}  spins · 继续加油！`;
 
   // 运动历史
   const hEl = document.getElementById('me-history');
@@ -841,10 +841,10 @@ function renderMePage() {
   // 今日打卡摘要
   const wCount = water.reduce((a,b)=>a+b,0);
   document.getElementById('me-water').textContent = `${wCount} / 4`;
-  document.getElementById('me-breakfast').textContent = meals.breakfast ? '✅ 已打卡' : '未打卡';
-  document.getElementById('me-lunch').textContent = meals.lunch ? '✅ 已打卡' : '未打卡';
-  document.getElementById('me-dinner').textContent = meals.dinner ? '✅ 已打卡' : '未打卡';
-  document.getElementById('me-snack').textContent = snack === null ? '未记录' : (snack === '1' ? '✅ 健康（没吃）' : '⚠️ 吃了零食');
+  document.getElementById('me-breakfast').textContent = meals.breakfast ? '✅ Done' : 'Not checked';
+  document.getElementById('me-lunch').textContent = meals.lunch ? '✅ Done' : 'Not checked';
+  document.getElementById('me-dinner').textContent = meals.dinner ? '✅ Done' : 'Not checked';
+  document.getElementById('me-snack').textContent = snack === null ? 'Not recorded' : (snack === '1' ? '✅ Healthy' : '⚠️ Indulged');
 }
 
 /* =============================================
@@ -855,7 +855,7 @@ function renderRewardsEdit() {
   list.innerHTML = rewards.map((r, i) =>
     `<div class="reward-edit-row">
        <span class="reward-edit-emoji">${r.emoji}</span>
-       <input class="reward-edit-input" id="reward-input-${i}" value="${r.label}" placeholder="输入奖励文字">
+       <input class="reward-edit-input" id="reward-input-${i}" value="${r.label}" placeholder="Reward text">
      </div>`
   ).join('');
 }
@@ -870,7 +870,7 @@ function saveRewards() {
   // Toast 提示
   const btn = document.querySelector('.reward-edit-save');
   const orig = btn.textContent;
-  btn.textContent = '✅ 已保存';
+  btn.textContent = '✅ Saved';
   btn.style.background = '#4CAF50';
   setTimeout(() => { btn.textContent = orig; btn.style.background = '#FF8A65'; }, 1500);
 }
@@ -901,7 +901,7 @@ function saveSports() {
   // Toast
   const btn = document.querySelector('#sports-edit-list').nextElementSibling;
   const orig = btn.textContent;
-  btn.textContent = '✅ 已保存';
+  btn.textContent = '✅ Saved';
   btn.style.background = '#4CAF50';
   setTimeout(() => { btn.textContent = orig; btn.style.background = '#FF8A65'; }, 1500);
 }
