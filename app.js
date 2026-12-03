@@ -338,6 +338,7 @@ function applyI18n() {
   if (typeof renderRewards === 'function') renderRewards();
   if (typeof renderMePage === 'function') renderMePage();
   renderHistoryCalendar();
+  renderHomeHistory();  // Ensure home history shows today's records
   if (typeof renderMealPlates === 'function') renderMealPlates();
 }
 function setLang(lang) { CURRENT_LANG = lang; localStorage.setItem('sm_lang', lang); applyI18n(); }
@@ -755,7 +756,7 @@ function showHist(date) {
     <div style="margin-top:6px;font-weight:600;">🏃 Sports (${s.sportRecords.length})</div>
     ${s.sportRecords.map(r => `<div style="margin-left:14px;">${r.emoji} ${r.name} · ${r.time}</div>`).join('')}
     ` : ''}
-    <div style="font-weight:700;color:#FF8A65;margin-top:4px;">🔥 Total: ${s.calTotal||0} kcal</div>
+    <div style="font-weight:700;color:#FF8A65;margin-top:4px;font-size:15px;">🔥 Total: ${s.calTotal||0} kcal</div>
   `;
   v.style.display = 'block';
 }
@@ -1049,34 +1050,26 @@ function closeWow() { document.getElementById('wow-overlay').classList.add('hidd
    我的页
    ============================================= */
 function renderMePage() {
-  // Total 数
+  // Profile header
   const total = history.length;
-  document.getElementById('me-sub').textContent = `Total  ${total}  spins · 继续加油！`;
+  document.getElementById('me-sub').textContent = `Total ${total} spins — keep going!`;
 
-  // 运动历史
-  const hEl = document.getElementById('me-history');
-  if (!history.length) { hEl.innerHTML = '<div class="empty-state">还没有记录，去首页点转盘吧～</div>'; }
-  else {
-    hEl.innerHTML = history.slice(0, 20).map(h => `<div class="history-item">${h.emoji} ${h.name}<span class="history-time">${h.time}</span></div>`).join('');
-  }
-
-  // 今日打卡摘要
+  // 今日概览（存在的元素）
   const wCount = water.reduce((a,b)=>a+b,0);
-  document.getElementById('me-water').textContent = `${wCount} / 4`;
+  const sportCount = (history||[]).filter(h => h.date === todayKey()).length;
   const bC = mealTotalCal(meals.breakfast);
   const lC = mealTotalCal(meals.lunch);
   const dC = mealTotalCal(meals.dinner);
-  document.getElementById('me-breakfast').textContent = bC > 0 ? '✅ ' + bC + ' kcal' : '—';
-  document.getElementById('me-lunch').textContent     = lC > 0 ? '✅ ' + lC + ' kcal' : '—';
-  document.getElementById('me-dinner').textContent    = dC > 0 ? '✅ ' + dC + ' kcal' : '—';
-  // Update total calorie card
   const tot = bC + lC + dC;
-  const te = document.getElementById('me-total-cal');
-  if (te) te.textContent = tot;
-  const tb = document.getElementById('me-total-b'); if(tb) tb.textContent = bC+'kcal';
-  const tl = document.getElementById('me-total-l'); if(tl) tl.textContent = lC+'kcal';
-  const td = document.getElementById('me-total-d'); if(td) td.textContent = dC+'kcal';
-  document.getElementById('me-snack').textContent = snack === null ? 'Not recorded' : (snack === '1' ? '✅ Healthy' : '⚠️ Indulged');
+
+  let el;
+  (el = document.getElementById('me-water')) && (el.textContent = `${wCount} / 4`);
+  (el = document.getElementById('me-sport-count')) && (el.textContent = sportCount);
+  (el = document.getElementById('me-snack')) && (el.textContent = snack === null ? '—' : (snack === '1' ? '✅ Healthy' : '⚠️ Indulged'));
+  (el = document.getElementById('me-total-cal')) && (el.textContent = tot);
+  (el = document.getElementById('me-total-b')) && (el.textContent = bC);
+  (el = document.getElementById('me-total-l')) && (el.textContent = lC);
+  (el = document.getElementById('me-total-d')) && (el.textContent = dC);
 }
 
 /* =============================================

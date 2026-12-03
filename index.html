@@ -97,7 +97,7 @@
     }
     #page-home .section-title { flex-shrink: 0; margin: 4px 16px 2px; font-size: 11px; line-height: 16px; }
     #page-home .counter-box { flex-shrink: 0; margin: 4px 16px; padding: 6px 12px; }
-    #page-home #home-history { flex-shrink: 0; margin: 0 16px; max-height: 48px; overflow: hidden; font-size: 11px; }
+    #page-home #home-history { flex-shrink: 0; margin: 4px 16px 10px; max-height: 90px; overflow-y: auto; font-size: 12px; background: #FFF8E1; border-radius: 10px; padding: 6px 10px; }
     #page-home .bottom-pad { display: none; }
 
     /* 转盘：由 JS 计算实际尺寸，CSS 只设上限 */
@@ -371,6 +371,11 @@
     }
     .hist-date-view .hdv-title { font-weight:800;color:#FF8A65;margin-bottom:6px; }
 
+
+    #home-history .history-item { display:flex; justify-content:space-between; padding:3px 0; font-size:12px; color:#5D4420; }
+    #home-history .history-time { color:#A88960; font-size:11px; }
+    #home-history .empty-state { text-align:center; color:#BBA88A; font-size:12px; padding:6px 0; }
+
   </style>
 </head>
 <body>
@@ -585,30 +590,34 @@
       <div id="reward-edit-list"></div>
       <button class="reward-edit-save" onclick="saveRewards()">Save Rewards</button>
 
-      <!-- 每日记录 -->
-      <div class="section-title" data-i18n="me.history">📋 Daily Activity</div>
-      <div id="me-history"><div class="empty-state">还没有记录，去首页点转盘吧～</div></div>
-
-      <!-- 今日总热量 -->
-      <div class="section-title" data-i18n="me.calories">🔥 Today's Calories</div>
-      <div class="card" style="text-align:center;padding:16px;">
-        <div style="font-size:40px;font-weight:800;color:#FF8A65;" id="me-total-cal">0</div>
-        <div style="font-size:12px;color:#A88960;margin-top:4px;">kcal</div>
-        <div style="font-size:11px;color:#BBA88A;margin-top:8px;">
-          Breakfast <span id="me-total-b">0</span> · Lunch <span id="me-total-l">0</span> · Dinner <span id="me-total-d">0</span>
+      <!-- 今日概览 -->
+      <div class="section-title">🔥 Today's Summary</div>
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:28px;font-weight:800;color:#FF8A65;" id="me-total-cal">0</div>
+            <div style="font-size:11px;color:#A88960;">kcal today</div>
+          </div>
+          <div style="text-align:right;font-size:11px;color:#A88960;line-height:1.7;">
+            🏃 Sports: <b id="me-sport-count">0</b><br>
+            💧 Water: <b id="me-water">0 / 4</b><br>
+            🧋 Snack: <b id="me-snack">—</b>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#BBA88A;margin-top:8px;display:flex;justify-content:space-between;">
+          <span>🍳 B: <b id="me-total-b">0</b> kcal</span>
+          <span>🍱 L: <b id="me-total-l">0</b> kcal</span>
+          <span>🍲 D: <b id="me-total-d">0</b> kcal</span>
         </div>
       </div>
 
-      <!-- 打卡记录 -->
-      <div class="section-title" data-i18n="me.today">📅 Today's Tracker</div>
-      <div class="card" id="me-checkin">
-        <div style="font-size:13px;color:#6B5430;line-height:1.9;">
-          <div>💧 Water: <span id="me-water">0 / 4</span></div>
-          <div>🍳 Breakfast: <span id="me-breakfast">—</span></div>
-          <div>🍱 Lunch: <span id="me-lunch">—</span></div>
-          <div>🍲 Dinner: <span id="me-dinner">—</span></div>
-          <div>🧋 Snacks: <span id="me-snack">Not recorded</span></div>
-        </div>
+      <!-- 📜 Complete History (单开的完整历史 — 每天的运动+饮食+热量) -->
+      <div class="section-title">📜 Complete History</div>
+      <div class="card">
+        <div style="font-size:11px;color:#BBA88A;margin-bottom:6px;">Every day you used the app — sports, food, water, calories 👇</div>
+        <div id="hist-cal-list" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+        <div id="hist-cal-view" style="display:none;"></div>
+        <div id="hist-cal-empty" style="font-size:12px;color:#BBA88A;text-align:center;padding:12px;">No history yet — start using the app and come back tomorrow 📅</div>
       </div>
 
       <div class="bottom-pad"></div>
@@ -964,6 +973,7 @@ function applyI18n() {
   if (typeof renderRewards === 'function') renderRewards();
   if (typeof renderMePage === 'function') renderMePage();
   renderHistoryCalendar();
+  renderHomeHistory();  // Ensure home history shows today's records
   if (typeof renderMealPlates === 'function') renderMealPlates();
 }
 function setLang(lang) { CURRENT_LANG = lang; localStorage.setItem('sm_lang', lang); applyI18n(); }
@@ -1381,7 +1391,7 @@ function showHist(date) {
     <div style="margin-top:6px;font-weight:600;">🏃 Sports (${s.sportRecords.length})</div>
     ${s.sportRecords.map(r => `<div style="margin-left:14px;">${r.emoji} ${r.name} · ${r.time}</div>`).join('')}
     ` : ''}
-    <div style="font-weight:700;color:#FF8A65;margin-top:4px;">🔥 Total: ${s.calTotal||0} kcal</div>
+    <div style="font-weight:700;color:#FF8A65;margin-top:4px;font-size:15px;">🔥 Total: ${s.calTotal||0} kcal</div>
   `;
   v.style.display = 'block';
 }
@@ -1675,42 +1685,26 @@ function closeWow() { document.getElementById('wow-overlay').classList.add('hidd
    我的页
    ============================================= */
 function renderMePage() {
-  // Total 数
+  // Profile header
   const total = history.length;
-  document.getElementById('me-sub').textContent = `Total  ${total}  spins · 继续加油！`;
+  document.getElementById('me-sub').textContent = `Total ${total} spins — keep going!`;
 
-  // 运动历史（按日期分组）
-  const hEl = document.getElementById('me-history');
-  if (!history.length) { hEl.innerHTML = '<div class="empty-state">还没有记录，去首页点转盘吧～</div>'; }
-  else {
-    const groups = {};
-    history.forEach(h => { const d = h.date || '?'; (groups[d] = groups[d] || []).push(h); });
-    const sortedDates = Object.keys(groups).sort().reverse().slice(0, 10);
-    hEl.innerHTML = sortedDates.map(d => {
-      const isToday = d === todayKey();
-      const dateLabel = isToday ? 'Today' : d;
-      const items = groups[d].map(h => `<div class="history-item">${h.emoji} ${h.name}<span class="history-time">${h.time}</span></div>`).join('');
-      return `<div style="margin-bottom:10px;"><div style="font-size:11px;color:#BBA88A;margin-bottom:4px;font-weight:700;">📅 ${dateLabel} · ${groups[d].length} spins</div>${items}</div>`;
-    }).join('');
-  }
-
-  // 今日打卡摘要
+  // 今日概览（存在的元素）
   const wCount = water.reduce((a,b)=>a+b,0);
-  document.getElementById('me-water').textContent = `${wCount} / 4`;
+  const sportCount = (history||[]).filter(h => h.date === todayKey()).length;
   const bC = mealTotalCal(meals.breakfast);
   const lC = mealTotalCal(meals.lunch);
   const dC = mealTotalCal(meals.dinner);
-  document.getElementById('me-breakfast').textContent = bC > 0 ? '✅ ' + bC + ' kcal' : '—';
-  document.getElementById('me-lunch').textContent     = lC > 0 ? '✅ ' + lC + ' kcal' : '—';
-  document.getElementById('me-dinner').textContent    = dC > 0 ? '✅ ' + dC + ' kcal' : '—';
-  // Update total calorie card
   const tot = bC + lC + dC;
-  const te = document.getElementById('me-total-cal');
-  if (te) te.textContent = tot;
-  const tb = document.getElementById('me-total-b'); if(tb) tb.textContent = bC+'kcal';
-  const tl = document.getElementById('me-total-l'); if(tl) tl.textContent = lC+'kcal';
-  const td = document.getElementById('me-total-d'); if(td) td.textContent = dC+'kcal';
-  document.getElementById('me-snack').textContent = snack === null ? 'Not recorded' : (snack === '1' ? '✅ Healthy' : '⚠️ Indulged');
+
+  let el;
+  (el = document.getElementById('me-water')) && (el.textContent = `${wCount} / 4`);
+  (el = document.getElementById('me-sport-count')) && (el.textContent = sportCount);
+  (el = document.getElementById('me-snack')) && (el.textContent = snack === null ? '—' : (snack === '1' ? '✅ Healthy' : '⚠️ Indulged'));
+  (el = document.getElementById('me-total-cal')) && (el.textContent = tot);
+  (el = document.getElementById('me-total-b')) && (el.textContent = bC);
+  (el = document.getElementById('me-total-l')) && (el.textContent = lC);
+  (el = document.getElementById('me-total-d')) && (el.textContent = dC);
 }
 
 /* =============================================
