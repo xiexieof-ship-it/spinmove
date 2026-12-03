@@ -20,5 +20,10 @@
   "homepage": "https://github.com/xiexieof-ship-it/spinmove#readme",
   "dependencies": {
     "docx": "^9.16.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
   }
 }
