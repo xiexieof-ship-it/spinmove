@@ -668,24 +668,113 @@ function showToast(msg) {
 /* =============================================
    📜 DAILY SNAPSHOT — one record per day, forever
    ============================================= */
+/* =============================================
+   HISTORY MODULE — rewritten clean
+   Storage: { idx, emoji, name, time, date }
+   Display: uses sports[idx] for current language, falls back to snapshot
+   ============================================= */
+
 function saveDailySnapshot() {
   const tk = todayKey();
   const snap = {
     date: tk,
-    count: count,
-    water: water,
-    meals: {
-      breakfast: meals.breakfast || { foods: [] },
-      lunch:     meals.lunch     || { foods: [] },
-      dinner:    meals.dinner    || { foods: [] }
-    },
+    water: [...water],
+    meals: JSON.parse(JSON.stringify(meals)),
     snack: snack,
     calTotal: mealTotalCal(meals.breakfast) + mealTotalCal(meals.lunch) + mealTotalCal(meals.dinner),
     sportRecords: (history||[]).filter(h => h.date === tk),
     savedAt: new Date().toISOString()
   };
-  localStorage.setItem('sm_snap_' + tk, JSON.stringify(snap));
+  localStorage.setItem(K.SNAP + tk, JSON.stringify(snap));
 }
+
+// Get display name for a history record — respects current language
+function histDisplayName(h) {
+  const cur = sports[h.idx];
+  if (cur) return cur.name;  // 当前语言的翻译
+  return h.name || '?';
+}
+function histDisplayEmoji(h) {
+  const cur = sports[h.idx];
+  if (cur) return cur.emoji;
+  return h.emoji || '🏃';
+}
+
+function renderHomeHistory() {
+  const el = document.getElementById('home-history');
+  if (!el) return;
+  const tk = todayKey();
+  const todayHist = (history || []).filter(h => h.date === tk);
+  if (!todayHist.length) {
+    el.innerHTML = '<div style="text-align:center;color:#BBA88A;font-size:12px;padding:8px;">No records yet today · tap wheel ✨</div>';
+    return;
+  }
+  el.innerHTML = todayHist.slice(0, 5).map(h =>
+    `<div style="display:flex;justify-content:space-between;padding:5px 6px;font-size:14px;font-weight:700;color:#5D4420;">
+      <span>${histDisplayEmoji(h)} ${histDisplayName(h)}</span>
+      <span style="color:#8B6F47;font-size:12px;">${h.time}</span>
+    </div>`
+  ).join('');
+}
+
+function renderHistoryCalendar() {
+  const list = document.getElementById('hist-cal-list');
+  const empty = document.getElementById('hist-cal-empty');
+  const view = document.getElementById('hist-cal-view');
+  if (!list) return;
+  view.style.display = 'none';
+
+  // Collect all dates from snapshots + history
+  const dates = new Set();
+  (history || []).forEach(h => { if (h.date) dates.add(h.date); });
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    dates.add(d.toISOString().slice(0,10).replace(/-/g,'_'));
+  }
+  const sorted = [...dates].sort().reverse();
+  if (!sorted.length) { empty.style.display = 'block'; list.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  list.innerHTML = sorted.slice(0, 14).map(d => {
+    const isToday = d === todayKey();
+    return `<button onclick="showHist('${d}')" style="padding:6px 10px;border-radius:8px;border:1px solid ${isToday?'#FF8A65':'#E0C9A6'};background:${isToday?'#FFE8DC':'#FFF8E1'};font-size:12px;color:#5D4420;cursor:pointer;">${d.slice(5).replace('_','/')}${isToday?' ★':''}</button>`;
+  }).join('');
+}
+
+function showHist(date) {
+  const view = document.getElementById('hist-cal-view');
+  if (!view) return;
+  const snapStr = localStorage.getItem(K.SNAP + date);
+  const s = snapStr ? JSON.parse(snapStr) : null;
+  const histOnDay = (history || []).filter(h => h.date === date);
+
+  if (!s && !histOnDay.length) {
+    view.innerHTML = `<div style="color:#BBA88A;font-size:12px;padding:8px;">No data for ${date}</div>`;
+    view.style.display = 'block';
+    return;
+  }
+
+  const w = s?.water || [];
+  const meals = s?.meals || {breakfast:{foods:[]},lunch:{foods:[]},dinner:{foods:[]}};
+  const snack = s?.snack;
+  const bC = mealTotalCal(meals.breakfast);
+  const lC = mealTotalCal(meals.lunch);
+  const dC = mealTotalCal(meals.dinner);
+
+  view.innerHTML = `
+    <div style="font-weight:700;margin-top:8px;color:#6B4A20;">📅 ${date}${date===todayKey()?' · Today':''}</div>
+    <div style="margin-top:6px;font-size:13px;line-height:1.8;">
+      💧 Water: ${w.reduce((a,b)=>a+b,0)} / 4
+      ${bC+lC+dC>0?`<br>🍳 Breakfast: ${bC} kcal${meals.breakfast.foods?.length?`<br>${meals.breakfast.foods.map(f=>`&nbsp;&nbsp;&nbsp;${f.name||f.emoji} ${f.grams||0}g · ${f.kcal||0} kcal`).join('<br>')}`:''}`:''}
+      ${lC>0?`<br>🍱 Lunch: ${lC} kcal${meals.lunch.foods?.length?`<br>${meals.lunch.foods.map(f=>`&nbsp;&nbsp;&nbsp;${f.name||f.emoji} ${f.grams||0}g · ${f.kcal||0} kcal`).join('<br>')}`:''}`:''}
+      ${dC>0?`<br>🍲 Dinner: ${dC} kcal${meals.dinner.foods?.length?`<br>${meals.dinner.foods.map(f=>`&nbsp;&nbsp;&nbsp;${f.name||f.emoji} ${f.grams||0}g · ${f.kcal||0} kcal`).join('<br>')}`:''}`:''}
+      ${snack!==null?`<br>🧋 Snack: ${snack==='1'?'✅ Healthy':'⚠️ Indulged'}`:''}
+      ${histOnDay.length?`<br><br><b>🏃 Sports (${histOnDay.length})</b><br>${histOnDay.map(h=>`&nbsp;&nbsp;&nbsp;${histDisplayEmoji(h)} ${histDisplayName(h)} · ${h.time}`).join('<br>')}`:''}
+    </div>
+    <div style="font-weight:800;color:#FF8A65;margin-top:6px;font-size:15px;">🔥 Total: ${(s?.calTotal||bC+lC+dC)} kcal</div>
+  `;
+  view.style.display = 'block';
+}
+
 function listAllSnapshots() {
   const snaps = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -856,25 +945,30 @@ function onYes() {
   const sport = sports[currentSelected];
   const now = new Date();
   const hh = now.getHours(), mm = String(now.getMinutes()).padStart(2,'0');
-  const ap = hh < 12 ? '上午' : '下午';
+  const ap = hh < 12 ? 'AM' : 'PM';
   const h12 = hh < 12 ? hh : hh - 12;
 
   count++;
-  history.unshift({ emoji: sport.emoji, name: sport.name, time: `${ap} ${String(h12).padStart(2,'0')}:${mm}`, date: todayKey() });
+  history.unshift({
+    idx: currentSelected,
+    emoji: sport.emoji,
+    name: sport.name,          // 快照（fallback 用）
+    time: `${ap} ${String(h12).padStart(2,'0')}:${mm}`,
+    date: todayKey()
+  });
   spSetInt(K.COUNT, count);
   spSetList(K.HISTORY, history);
   saveDailySnapshot();
   updateCounter();
-  renderHomeHistory();  // ⬅️ 立即刷新转盘下方历史
-  renderMePage();
-  showToast(`✅ Recorded! ${sport.emoji} ${sport.name} saved to history`);
+  renderHomeHistory();           // ✅ 转盘下方立即显示
+  renderMePage();                // ✅ Me 页同步
+  renderHistoryCalendar();       // ✅ 日历同步
+  showToast(`✅ Recorded! ${sport.emoji} ${sport.name}`);
 
   if (count >= 5) {
     count = 0;
     spSetInt(K.COUNT, count);
     updateCounter();
-    renderHomeHistory();
-    // 先让用户看到记录 → 1.5秒后再跳惊喜盒子
     setTimeout(() => show('page-box'), 1500);
   }
 }
@@ -934,14 +1028,6 @@ function updateCounter() {
   document.getElementById('counter-text').textContent = count;
   document.getElementById('counter-fill').style.width = (count/5*100) + '%';
 }
-function renderHomeHistory() {
-  const el = document.getElementById('home-history');
-  const tk = todayKey();
-  const todayHist = history.filter(h => h.date === tk);
-  if (!todayHist.length) { el.innerHTML = '<div class="empty-state">No records yet today — tap the wheel above to start ✨</div>'; return; }
-  el.innerHTML = todayHist.map(h => `<div class="history-item">${h.emoji} ${h.name}<span class="history-time">${h.time}</span></div>`).join('');
-}
-
 /* =============================================
    打卡页 · 喝水/饮食/零食
    ============================================= */
