@@ -1,2 +1,6 @@
 node_modules/
 *.log
+android/build/
+android/app/build/
+*.apk
+!SportSpinner.apk

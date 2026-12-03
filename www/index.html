@@ -330,10 +330,10 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item selected"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.home" selected"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.track"" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.box"" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.me"" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
@@ -355,7 +355,7 @@
   <!-- 页面 2：打卡（喝水 + 饮食 + 零食）                             -->
   <!-- ========================================================= -->
   <div id="page-checkin" class="page hidden">
-    <div class="app-bar"><span class="app-bar-title">✅ Daily Tracker</span></div>
+    <div class="app-bar"><span class="app-bar-title" data-i18n="track.title">✅ Daily Tracker</span></div>
     <div class="body">
       <!-- 今日概览 -->
       <div class="checkin-summary" id="checkin-summary">
@@ -389,7 +389,7 @@
       </div>
 
       <!-- 健康饮食打卡 -->
-      <div class="section-title">🍽️ Meals</div>
+      <div class="section-title" data-i18n="track.meals">🍽️ Meals</div>
       <div class="card">
         <div class="plate-row" id="plate-row">
           <div class="plate-item" data-meal="breakfast" onclick="toggleMeal('breakfast')">
@@ -405,7 +405,7 @@
       </div>
 
       <!-- 零食奶茶 -->
-      <div class="section-title">🧋 Snacks / Drinks</div>
+      <div class="section-title" data-i18n="track.snacks">🧋 Snacks / Drinks</div>
       <div class="card">
         <div class="snack-wrap">
           <button class="snack-btn" id="snack-btn" onclick="cycleSnack()">
@@ -420,10 +420,10 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item selected"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.home"" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.track" selected"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.box"" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.me"" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
@@ -431,7 +431,7 @@
   <!-- 页面 3：惊喜盒子                                             -->
   <!-- ========================================================= -->
   <div id="page-box" class="page hidden">
-    <div class="app-bar"><span class="app-bar-title">🎁 Reward Box</span></div>
+    <div class="app-bar"><span class="app-bar-title" data-i18n="box.title">🎁 Reward Box</span></div>
     <div class="box-area">
       <div class="box-title">You did 5 spins! Tap a reward ✨</div>
       <div class="reward-item" data-reward="0"><div class="reward-item-label">加载中</div></div>
@@ -442,10 +442,10 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item selected"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.home"" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.track"" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.box" selected"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.me"" onclick="show('page-me')"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
@@ -458,7 +458,7 @@
   <!-- 页面 4：我的（运动编辑 + 奖励编辑 放最前面）                 -->
   <!-- ========================================================= -->
   <div id="page-me" class="page hidden">
-    <div class="app-bar"><span class="app-bar-title">👤 Me</span></div>
+    <div class="app-bar"><span class="app-bar-title" data-i18n="me.title">👤 Me</span></div>
     <div class="body">
       <div class="profile-header">
         <div class="profile-avatar">🔥</div>
@@ -475,7 +475,7 @@
       <button class="reward-edit-save" onclick="saveSports()">Save Sports</button>
 
       <!-- 奖励编辑 -->
-      <div class="section-title">✏️ Edit Rewards</div>
+      <div class="section-title" data-i18n="me.edit-rewards">✏️ Edit Rewards</div>
       <div class="card">
         <div style="font-size:12px;color:#A88960;margin-bottom:8px;">emoji 不能改，文字可编辑，保存在盒子页生效。</div>
       </div>
@@ -483,11 +483,11 @@
       <button class="reward-edit-save" onclick="saveRewards()">Save Rewards</button>
 
       <!-- 每日记录 -->
-      <div class="section-title">📋 Daily Activity</div>
+      <div class="section-title" data-i18n="me.history">📋 Daily Activity</div>
       <div id="me-history"><div class="empty-state">还没有记录，去首页点转盘吧～</div></div>
 
       <!-- 打卡记录 -->
-      <div class="section-title">📅 Today's Tracker</div>
+      <div class="section-title" data-i18n="me.today">📅 Today's Tracker</div>
       <div class="card" id="me-checkin">
         <div style="font-size:13px;color:#6B5430;line-height:1.9;">
           <div>💧 Water: <span id="me-water">0 / 4</span></div>
@@ -502,10 +502,10 @@
     </div>
 
     <div class="nav-bar">
-      <div class="nav-item" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
-      <div class="nav-item" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
-      <div class="nav-item" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
-      <div class="nav-item selected"><span class="nav-icon">👤</span>我的</div>
+      <div class="nav-item" data-i18n="app.nav.home"" onclick="show('page-home')"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item" data-i18n="app.nav.track"" onclick="show('page-checkin')"><span class="nav-icon">✅</span>打卡</div>
+      <div class="nav-item" data-i18n="app.nav.box"" onclick="show('page-box')"><span class="nav-icon">🎁</span>盒子</div>
+      <div class="nav-item" data-i18n="app.nav.me" selected"><span class="nav-icon">👤</span>我的</div>
     </div>
   </div>
 
