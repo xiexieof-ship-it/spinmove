@@ -337,6 +337,7 @@ function applyI18n() {
   if (typeof renderCheckin === 'function') renderCheckin();
   if (typeof renderRewards === 'function') renderRewards();
   if (typeof renderMePage === 'function') renderMePage();
+  renderHistoryCalendar();
   if (typeof renderMealPlates === 'function') renderMealPlates();
 }
 function setLang(lang) { CURRENT_LANG = lang; localStorage.setItem('sm_lang', lang); applyI18n(); }
@@ -633,6 +634,7 @@ async function addFood(m) {
   renderMealPlates();
   renderCheckin();
   if (typeof renderMePage === 'function') renderMePage();
+  saveDailySnapshot();
   showToast('✅ AI added ' + match.n + ' ' + grams + 'g = ' + calories + ' kcal');
 }
 function removeFood(m, idx) {
@@ -642,6 +644,7 @@ function removeFood(m, idx) {
   renderMealPlates();
   renderCheckin();
   if (typeof renderMePage === 'function') renderMePage();
+  saveDailySnapshot();
 }
 function showToast(msg) {
   let t = document.getElementById('__toast');
@@ -660,6 +663,99 @@ function showToast(msg) {
   setTimeout(() => t.style.opacity = '0', 2000);
 }
 
+
+/* =============================================
+   📜 DAILY SNAPSHOT — one record per day, forever
+   ============================================= */
+function saveDailySnapshot() {
+  const tk = todayKey();
+  const snap = {
+    date: tk,
+    count: count,
+    water: water,
+    meals: {
+      breakfast: meals.breakfast || { foods: [] },
+      lunch:     meals.lunch     || { foods: [] },
+      dinner:    meals.dinner    || { foods: [] }
+    },
+    snack: snack,
+    calTotal: mealTotalCal(meals.breakfast) + mealTotalCal(meals.lunch) + mealTotalCal(meals.dinner),
+    savedAt: new Date().toISOString()
+  };
+  localStorage.setItem('sm_snap_' + tk, JSON.stringify(snap));
+}
+function listAllSnapshots() {
+  const snaps = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith('sm_snap_')) {
+      try { snaps.push(JSON.parse(localStorage.getItem(key))); } catch(e){}
+    }
+  }
+  return snaps.sort((a,b) => b.date.localeCompare(a.date));  // newest first
+}
+
+/* =============================================
+   📜 History Calendar UI
+   ============================================= */
+function renderHistoryCalendar() {
+  const snaps = listAllSnapshots();
+  const listEl = document.getElementById('hist-cal-list');
+  const viewEl = document.getElementById('hist-cal-view');
+  const emptyEl = document.getElementById('hist-cal-empty');
+  if (!listEl) return;
+
+  if (!snaps.length) {
+    listEl.innerHTML = ''; viewEl.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'block';
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  // Show last 14 dates as buttons
+  const now = todayKey();
+  listEl.innerHTML = snaps.slice(0,14).map(s => {
+    const isToday = s.date === now;
+    const label = s.date.slice(5) + (isToday ? ' (today)' : '');  // MM-DD format
+    return `<button class="hist-date-btn ${isToday?'today':''}" onclick="showHist('${s.date}')">${label}</button>`;
+  }).join('');
+
+  // Auto show today
+  showHist(now);
+}
+
+function showHist(date) {
+  const raw = localStorage.getItem('sm_snap_' + date);
+  if (!raw) return;
+  const s = JSON.parse(raw);
+  const v = document.getElementById('hist-cal-view');
+  const b = (n) => n ? '✅' : '—';
+
+  function mealSum(m) {
+    if (!m || !m.foods) return 0;
+    return m.foods.reduce((t,f) => t + (f.calories||0), 0);
+  }
+  function mealFoodsHtml(m) {
+    if (!m || !m.foods || !m.foods.length) return '—';
+    return m.foods.map(f => `${f.name} ${f.grams}g · ${f.calories} kcal`).join('<br>');
+  }
+
+  v.innerHTML = `
+    <div class="hdv-title">📅 ${date}</div>
+    <div>💧 Water: ${(s.water||[0,0,0,0]).reduce((a,b)=>a+b,0)} / 4</div>
+    <div>🍳 Breakfast: ${mealSum(s.meals?.breakfast||{})} kcal</div>
+    <div style="margin-left:14px;">${mealFoodsHtml(s.meals?.breakfast||{})}</div>
+    <div>🍱 Lunch: ${mealSum(s.meals?.lunch||{})} kcal</div>
+    <div style="margin-left:14px;">${mealFoodsHtml(s.meals?.lunch||{})}</div>
+    <div>🍲 Dinner: ${mealSum(s.meals?.dinner||{})} kcal</div>
+    <div style="margin-left:14px;">${mealFoodsHtml(s.meals?.dinner||{})}</div>
+    <div>🧋 Snack: ${s.snack===null?'—':(s.snack==='1'?'✅ Healthy':'⚠️ Indulged')}</div>
+    <div style="font-weight:700;color:#FF8A65;margin-top:4px;">🔥 Total: ${s.calTotal||0} kcal</div>
+  `;
+  v.style.display = 'block';
+}
+
+function showToast(msg) { let t=document.getElementById('__toast'); if(!t){t=document.createElement('div');t.id='__toast';Object.assign(t.style,{position:'fixed',bottom:'140px',left:'50%',transform:'translateX(-50%)',background:'rgba(0,0,0,.85)',color:'#fff',padding:'10px 18px',borderRadius:'20px',fontSize:'13px',zIndex:'9999',pointerEvents:'none',transition:'opacity .3s'});const pf=document.querySelector('.phone-frame');(pf||document.body).appendChild(t);}t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',2000);}
 let sports = [];   // [{ emoji, name }] — 5 项运动
 
 let isSpinning = false;
@@ -837,12 +933,14 @@ function toggleCup(i) {
   water[i] = water[i] ? 0 : 1;
   spSetList(K.WATER, water);
   renderCheckin();
+  saveDailySnapshot();
 }
 function toggleMeal(meal) {
   meals[meal].checked = !meals[meal].checked;
   spSetList(K.MEALS, meals);
   renderMealPlates();
   renderCheckin();
+  saveDailySnapshot();
 }
 function cycleSnack() {
   // 三态循环：null → '1' → '0' → null
@@ -863,6 +961,7 @@ function renderCheckin() {
   if (K.WATER.indexOf(tk) < 0) {
     K.WATER = 'sm_water_' + tk; K.MEALS = 'sm_meals_' + tk; K.SNACK = 'sm_snack_' + tk;
     water = spGetList(K.WATER, DEFAULTS.WATER);
+    renderHistoryCalendar();
     meals = spGetList(K.MEALS, DEFAULTS.MEALS);
     snack = localStorage.getItem(K.SNACK);
   }
